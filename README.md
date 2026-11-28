@@ -1,4 +1,4 @@
-**English** · [Português (Brasil)](README.pt-BR.md)
+**English** · [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
 # wordpress-security-tips
 
@@ -14,6 +14,8 @@ Cloudflare. Everything is copy and paste, with no plugin.
 - [Usage](#usage)
 - [FAQ](#faq)
 - [Limitations](#limitations)
+- [Learn more](#learn-more)
+- [Related repositories](#related-repositories)
 - [Contributing](#contributing)
 - [Author](#author)
 - [License](#license)
@@ -80,6 +82,24 @@ Code snippets to adapt to your environment. This is not a plugin with
 automatic updates and it does not support every host (some `.htaccess`
 directives require Apache with `mod_rewrite` and `mod_headers`
 enabled).
+
+## Learn more
+
+These pages explain the subject in more depth. They are written in Brazilian Portuguese.
+
+- [O que fazer com o site invadido nas primeiras horas](https://lucasferrazseo.com/blog/sites-para-empresas/site-invadido/) (article on the Lucas Ferraz SEO blog): the order of steps after a site is hacked: backup, passwords, entry point, cleanup and Search Console review.
+- [Site não seguro e como tirar o aviso do navegador](https://lucasferrazseo.com/blog/sites-para-empresas/site-nao-seguro/) (article on the Lucas Ferraz SEO blog): the three causes of the browser's "not secure" warning and how to fix each one.
+- [O que é certificado SSL?](https://lucasferrazseo.com/glossario/certificado-ssl/) (glossary entry, Lucas Ferraz SEO): what an SSL certificate is, its types and validity.
+
+## Related repositories
+
+Other open source repositories by the same author:
+
+- [wordpress-functions](https://github.com/LucasFerrazSEO/wordpress-functions): Functions and features to add to a WordPress theme's functions.php.
+- [facilitated-routines-wordpress-plugin](https://github.com/LucasFerrazSEO/facilitated-routines-wordpress-plugin): WordPress plugin that automates repetitive tasks.
+- [privacy-policy-disclaimer-without-wordpress-plugin](https://github.com/LucasFerrazSEO/privacy-policy-disclaimer-without-wordpress-plugin): Privacy and cookie notice for WordPress without a plugin.
+- [ai-bots-list](https://github.com/LucasFerrazSEO/ai-bots-list): Versioned list of AI crawlers (search and training) with a robots.txt checker.
+- [website-seo-geo-checklists](https://github.com/LucasFerrazSEO/website-seo-geo-checklists): 20 verifiable checklists (307 items) for building and running websites, each item linked to primary documentation.
 
 ## Contributing
 
