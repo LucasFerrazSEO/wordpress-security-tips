@@ -4,9 +4,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A set of code snippets to harden a WordPress site: `.htaccess` rules,
+A set of code snippets to harden a WordPress site (`.htaccess` rules,
 functions for `functions.php` and WAF rules for sites behind
-Cloudflare. Everything is copy and paste, with no plugin.
+Cloudflare) and a [security baseline for 2026](SECURITY-BASELINE.md)
+with post-quantum TLS, security headers, 2FA and passkeys, updates,
+backups and the equivalent steps for Joomla and Drupal. Every
+recommendation cites a primary source with its year. Everything is copy
+and paste, with no plugin.
 
 Created and maintained by [Lucas Ferraz](https://lucasferraz.com), SEO and Generative Engine Optimization specialist in Brazil, under the MIT license. To cite it, use **Cite this repository** on GitHub (`CITATION.cff`).
 
@@ -14,19 +18,21 @@ Created and maintained by [Lucas Ferraz](https://lucasferraz.com), SEO and Gener
 
 | | |
 |---|---|
-| What it is | WordPress security snippets (`.htaccess`, `functions.php` and Cloudflare WAF rules) |
-| Who it is for | WordPress site owners and developers, including sites behind Cloudflare |
+| What it is | WordPress security snippets (`.htaccess`, `functions.php` and Cloudflare WAF rules) and a sourced security baseline for WordPress and other CMS |
+| Who it is for | WordPress site owners and developers, people who run Joomla or Drupal sites, sites behind Cloudflare |
 | Problem it solves | Reducing the attack surface of a WordPress site with copy and paste code, with no plugin |
-| What it includes | XML-RPC block, forced HTTPS, image hotlink protection, version removal from `<head>`, `X-Pingback` removal, WAF rules against scanners, SQL injection and XSS |
-| Requirements | Apache with `mod_rewrite` and `mod_headers` for some `.htaccess` directives, Cloudflare for the WAF rules |
-| Limitations | Snippets to adapt to each environment, not a plugin with automatic updates, and not supported by every host |
+| What it includes | Post-quantum TLS key exchange (X25519MLKEM768), OWASP security headers, 2FA and passkeys, XML-RPC and user enumeration blocks, no PHP in uploads, WAF and rate limiting, backups |
+| Requirements | Apache 2.4 with `mod_rewrite` and `mod_headers` for the `.htaccess` files, Cloudflare for the WAF rules, PHP for the tests |
+| Limitations | Reduces the attack surface but cannot make a site immune to attacks, and every snippet needs testing on a staging copy |
 | License | MIT |
+| Version | 1.0.0 (2026-12-03) |
 | Author | [Lucas Ferraz](https://lucasferraz.com) ([ORCID](https://orcid.org/0009-0004-1265-7226)), founder of [Lucas Ferraz SEO](https://lucasferrazseo.com), an SEO and GEO agency based in Belo Horizonte, Brazil, that serves companies across Brazil and Brazilians with a business in any country |
 | How to cite | `Cite this repository` (`CITATION.cff`) |
 
 ## Contents
 
 - [At a glance](#at-a-glance)
+- [Security baseline (2026)](#security-baseline-2026)
 - [Files](#files)
 - [Usage](#usage)
 - [FAQ](#faq)
@@ -37,14 +43,38 @@ Created and maintained by [Lucas Ferraz](https://lucasferraz.com), SEO and Gener
 - [Author](#author)
 - [License](#license)
 
+## Security baseline (2026)
+
+[SECURITY-BASELINE.md](SECURITY-BASELINE.md) is a checklist of 13
+controls, each with where it lives (CDN, server, CMS or host), what to
+do and a primary source with its year: post-quantum TLS key exchange,
+HTTPS and HSTS, security headers, updates, supported PHP, 2FA and
+passkeys, least privilege, file permissions and uploads, secrets,
+backups, WAF and rate limiting, XML-RPC and user enumeration. It ends
+with a WordPress, Joomla and Drupal comparison.
+
+It was revised after the joint statement of 2 December 2026 in which
+Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and
+Oracle supported the U.S. government guidance to move to the NIST
+post-quantum cryptography standards.
+
 ## Files
 
-- **`htaccess.txt`**: blocks `xmlrpc.php`, forces HTTPS and blocks image
-  hotlinking (other domains using your images without permission),
-  among other rules.
-- **`functions.php`**: removes WordPress version information from
-  `<head>`, disables XML-RPC, removes the `X-Pingback` header and makes
-  other attack surface reductions.
+- **`SECURITY-BASELINE.md`**: the sourced checklist above, also in
+  Portuguese and Spanish.
+- **`htaccess.txt`**: Apache 2.4 rules that block `xmlrpc.php` and
+  sensitive files, block direct access to include-only WordPress
+  files, force HTTPS, send the OWASP security headers and block image
+  hotlinking (other domains using your images without permission).
+- **`uploads-htaccess.txt`**: blocks PHP execution in
+  `wp-content/uploads/`.
+- **`functions.php`**: removes the WordPress version from `<head>` and
+  from core asset URLs, turns off XML-RPC and pingbacks, uses one
+  login error message, hides the REST API users endpoints and
+  `?author=N` scans from visitors, and removes the `X-Pingback` header.
+- **`tests/test-functions.php`**: checks the logic of `functions.php`
+  with WordPress functions stubbed (`php tests/test-functions.php`).
+- **`CHANGELOG.md`**: what changed in each version.
 - **`cloudflare rules.txt`**: two WAF (Web Application Firewall) rules
   ready to paste into Cloudflare. One blocks known scanner user agents
   and signatures (including the BlueKeep RDP scanner and masscan
@@ -56,28 +86,53 @@ Created and maintained by [Lucas Ferraz](https://lucasferraz.com), SEO and Gener
 ### htaccess.txt
 
 1. Open your site's `.htaccess` (WordPress root).
-2. Paste the contents of `htaccess.txt`, ideally right after the
-   default WordPress rules (`# BEGIN WordPress` / `# END WordPress`).
-   Leave out the first line of the file (`htaccess`), which is only a
-   label and is not a valid directive.
-3. In the hotlink protection section, replace `YOUR-WEBSITE.com` with
-   your real domain.
+2. Paste the contents of `htaccess.txt` above the `# BEGIN WordPress`
+   line. Rewrite rules placed after the WordPress block do not run for
+   posts and pages.
+3. The hotlink protection section comes commented out. To use it,
+   replace `YOUR-WEBSITE\.com` with your real domain and remove the `#`
+   at the start of each line.
 4. Test the site after saving. A badly pasted rule can cause a 500
    error.
+5. If your CDN or a plugin already sends security headers, keep only
+   one source.
+
+### uploads-htaccess.txt
+
+Save it as `wp-content/uploads/.htaccess`. Images and other media keep
+working; PHP files in that folder stop running.
 
 ### functions.php
 
-Copy the function blocks into your theme's (or child theme's)
-`functions.php`. Each block is independent; you do not have to use all
-of them.
+Copy the function blocks into your child theme's `functions.php`, or
+save the file as `wp-content/mu-plugins/security-tips.php` so it
+survives a theme change. Each block is independent; you do not have to
+use all of them. The XML-RPC block breaks Jetpack and the WordPress
+mobile app.
 
 ### cloudflare rules.txt
 
 In the Cloudflare dashboard, go to **Security → WAF → Create Rule**.
-Paste the expression of each rule (the file already uses the
-Cloudflare expression format) and set the action to **Block**.
+Turn on the Free Managed Ruleset and a rate limiting rule for
+`/wp-login.php` first. Then paste the expression of each rule (the file
+already uses the Cloudflare expression format), start with the **Log**
+or **Managed Challenge** action and switch to **Block** after reading
+the WAF events.
 
 ## FAQ
+
+**What should a site owner do about post-quantum cryptography?**
+Check that TLS 1.3 to the site can use the hybrid key exchange
+X25519MLKEM768. Behind Cloudflare it is already on for browsers that
+support it; on your own server it comes with OpenSSL 3.5 or later.
+Nothing changes in the CMS. Item 1 of the
+[security baseline](SECURITY-BASELINE.md) has the sources and a test
+command.
+
+**Does this make my site secure?**
+No checklist makes a site immune to attacks. These controls reduce the
+attack surface and the damage of an incident; updates, 2FA and tested
+backups matter more than any single snippet.
 
 **Does this replace a security plugin (Wordfence, Sucuri, etc.)?**
 No. It is an extra layer, cheap and plugin-free. It is useful alongside
@@ -96,9 +151,13 @@ WAF event log after turning them on.
 ## Limitations
 
 Code snippets to adapt to your environment. This is not a plugin with
-automatic updates and it does not support every host (some `.htaccess`
-directives require Apache with `mod_rewrite` and `mod_headers`
-enabled).
+automatic updates and it does not support every host (the `.htaccess`
+files require Apache 2.4 with `mod_rewrite` and `mod_headers`; nginx
+needs equivalent rules). The tests check the snippet logic with stubs,
+not behavior inside a real WordPress install. The baseline reflects the
+sources read on 2026-12-03; versions and dates change, so check the
+linked source before acting. No set of controls makes a site immune to
+attacks.
 
 ## Learn more
 

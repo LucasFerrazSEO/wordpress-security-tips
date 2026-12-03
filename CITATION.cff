@@ -2,7 +2,9 @@ cff-version: 1.2.0
 message: "If you use this repository, please cite it as below."
 type: software
 title: "wordpress-security-tips"
-abstract: "WordPress security hardening without a plugin: .htaccess rules, functions.php snippets and Cloudflare WAF rules that block xmlrpc.php, scanners, SQL injection and XSS. MIT, by Lucas Ferraz."
+abstract: "WordPress security hardening without a plugin: .htaccess rules, functions.php snippets and Cloudflare WAF rules, plus a 2026 security baseline for WordPress, Joomla and Drupal with post-quantum TLS (X25519MLKEM768), OWASP security headers, 2FA and passkeys, updates and backups, each item with a primary source. MIT, by Lucas Ferraz."
+version: "1.0.0"
+date-released: "2026-12-03"
 authors:
   - family-names: Ferraz
     given-names: Lucas
@@ -13,10 +15,14 @@ repository-code: "https://github.com/LucasFerrazSEO/wordpress-security-tips"
 url: "https://lucasferrazseo.com/blog/sites-para-empresas/site-invadido/"
 keywords:
   - cloudflare
+  - drupal
   - hardening
   - htaccess
+  - joomla
   - php
+  - post-quantum-cryptography
   - security
+  - security-headers
   - waf
   - wordpress
   - wordpress-security

@@ -1,0 +1,20 @@
+# wordpress-security-tips: .htaccess for wp-content/uploads/
+# Version 1.0.0 (2026-12-03). Reasons and sources: SECURITY-BASELINE.md
+#
+# Save as wp-content/uploads/.htaccess (Apache 2.4). The uploads folder is
+# writable by the web server, so a file uploaded through a vulnerable plugin
+# must never run as PHP. Media files keep working.
+# Some security plugins write a similar file here: keep only one.
+
+# Also matches double extensions such as shell.php.jpg.
+<FilesMatch "(?i)\.(php[0-9]?|phtml|phar|pht|phps)(\.|$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes

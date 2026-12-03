@@ -1,89 +1,122 @@
-htaccess
+# wordpress-security-tips: .htaccess hardening for WordPress on Apache 2.4
+# Version 1.0.0 (2026-12-03). Reasons and sources for each block: SECURITY-BASELINE.md
+#
+# Paste ABOVE the "# BEGIN WordPress" line of the .htaccess in the WordPress
+# root. Rewrite rules placed after the WordPress block do not run for posts and
+# pages, because WordPress hands those requests to index.php first.
+# Test the site after saving: one bad line returns HTTP 500 for the whole site.
+# Uses the Apache 2.4 syntax (Require). The Order/Allow/Deny fallback only runs
+# on old servers without mod_authz_core.
 
-# Block WordPress xmlrpc.php requests
+# 1. Block xmlrpc.php
+# Breaks Jetpack, the WordPress mobile app and any other XML-RPC client.
 <Files xmlrpc.php>
-order deny,allow
-deny from all
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
 </Files>
 
-Options -Indexes
-AddDefaultCharset UTF-8
-ServerSignature Off
-FileETag None
-RewriteEngine On
+# 2. Sensitive or version-revealing files
+# readme.txt also hides the version of plugins and themes.
+<FilesMatch "^(wp-config\.php|\.htaccess|\.htpasswd|\.user\.ini|php\.ini|error_log|debug\.log|readme\.html|readme\.txt|license\.txt|swfupload\.swf|timthumb\.php)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
 
-# Force trailing slash
+# 3. Include-only WordPress files (rules from the WordPress hardening guide)
+# May break images on Multisite with ms-files.php: test before keeping it there.
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^(.*[^/])$ /$1/ [L,R=301]
+    RewriteRule ^wp-admin/includes/ - [F,L]
+    RewriteRule !^wp-includes/ - [S=3]
+    RewriteRule ^wp-includes/[^/]+\.php$ - [F,L]
+    RewriteRule ^wp-includes/js/tinymce/langs/.+\.php - [F,L]
+    RewriteRule ^wp-includes/theme-compat/ - [F,L]
 </IfModule>
 
-## Force SSL ##
+# 4. No directory listing and no server version in error pages
+Options -Indexes
+ServerSignature Off
+AddDefaultCharset UTF-8
+
+# 5. Force HTTPS
+# Skip this block if your CDN or host already redirects HTTP to HTTPS.
+# The X-Forwarded-Proto line avoids a redirect loop behind a proxy or CDN.
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
     RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
 
-<IfModule headers_module>
-    RequestHeader set X-HTTPS 1
-    Header set Connection keep-alive
-    Header set X-XSS-Protection "1; mode=block"
-    Header set X-Content-Type-Options nosniff
-    Header always edit Set-Cookie (.*) "$1; HTTPOnly; Secure"
-    SetEnvIf X-Forwarded-Proto "https" HTTPS=on
-    Header always set Strict-Transport-Security "max-age=31536000; preload; includeSubDomains" env=HTTPS
-    Header append Vary User-Agent
-    Header unset ETag
-</IfModule>
-
+# 6. Security headers (OWASP HTTP Headers Cheat Sheet)
+# If your CDN or a plugin already sends these headers, keep only one source.
 <IfModule mod_headers.c>
-    RewriteEngine on
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?YOUR-WEBSITE.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?facebook.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?google./.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?instagram.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?pinterest.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?threads.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?tiktok.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?tumblr.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?twitter.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?x.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^http(s)?://([a-z0-9\-]+\.)?(www\.)?youtube.com/.*$ [NC]
-    RewriteCond %{HTTP_REFERER} !^$
-    RewriteRule \.(jpg|jpeg|gif|png|bmp|webp)$ - [F]
+    # HSTS. Browsers ignore it on plain HTTP, so it is safe to send always.
+    # Start with max-age=300, then raise it to 31536000 once the site and every
+    # subdomain you serve work over HTTPS. Add "; includeSubDomains" only when
+    # all subdomains have HTTPS. No "preload" by default: removal from the
+    # preload list takes months and hstspreload.org does not recommend it.
+    Header always set Strict-Transport-Security "max-age=300"
+
+    Header always set X-Content-Type-Options "nosniff"
+
+    # X-XSS-Protection is deprecated and can create XSS issues: turn it off.
+    Header always set X-XSS-Protection "0"
+
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # Turn off browser features the site does not use. Edit to match your site.
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+    # Clickjacking. frame-ancestors is the modern control; X-Frame-Options
+    # covers older browsers. A full Content-Security-Policy depends on each
+    # site: start it in Content-Security-Policy-Report-Only mode.
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Isolates the browsing context. Can break sign-in or payment pop-ups that
+    # talk back to the opener window: remove it if that happens.
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+
+    # Adds Secure to cookies set without it. HttpOnly is not forced because it
+    # breaks cookies that JavaScript must read (consent banners, for example).
+    # Both lines: "always" covers redirects such as the login 302, the other
+    # covers headers set by PHP on normal responses.
+    Header always edit Set-Cookie "^((?!.*;\s*[Ss]ecure).*)$" "$1; Secure"
+    Header edit Set-Cookie "^((?!.*;\s*[Ss]ecure).*)$" "$1; Secure"
 </IfModule>
 
-#block access to various files 
-# wp-config.php holds your configuration file.
-<files wp-config.php>
-order allow,deny
-deny from all
-</files>
-<Files .htaccess,.svn,error_log>
-order allow,deny
-deny from all
-</Files>
-#blocking access to readme.txt and html
-# plugin and themes have readme.txt
-<files readme.txt>
-order allow,deny
-deny from all
-</files>
-<files readme.html>
-order allow,deny
-deny from all
-</files>
-#SWFupload still exist in core to support plugin's 
-#blocking access to swfupload.swf
-<files swfupload.swf>
-order allow,deny
-deny from all
-</files>
-# another commonly exploited script.
-#blocking timthumb.php
-<files timthumb.php>
-order allow,deny
-deny from all
-</files>
+# 7. Image hotlink protection (bandwidth, not security)
+# Commented out on purpose: with the placeholder domain it would block your
+# own images. Replace YOUR-WEBSITE\.com with your domain, then remove the "#"
+# at the start of each line below. Empty referrers stay allowed.
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#     RewriteCond %{HTTP_REFERER} !^$
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*YOUR-WEBSITE\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*google\.[a-z.]+/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*bing\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*facebook\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*instagram\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*pinterest\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*threads\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*tiktok\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*tumblr\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*twitter\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*x\.com/ [NC]
+#     RewriteCond %{HTTP_REFERER} !^https?://([a-z0-9-]+\.)*youtube\.com/ [NC]
+#     RewriteRule \.(jpe?g|gif|png|bmp|webp|avif)$ - [F]
+# </IfModule>
