@@ -10,8 +10,23 @@ Cloudflare. Everything is copy and paste, with no plugin.
 
 Created and maintained by [Lucas Ferraz](https://lucasferraz.com), SEO and Generative Engine Optimization specialist in Brazil, under the MIT license. To cite it, use **Cite this repository** on GitHub (`CITATION.cff`).
 
+## At a glance
+
+| | |
+|---|---|
+| What it is | WordPress security snippets (`.htaccess`, `functions.php` and Cloudflare WAF rules) |
+| Who it is for | WordPress site owners and developers, including sites behind Cloudflare |
+| Problem it solves | Reducing the attack surface of a WordPress site with copy and paste code, with no plugin |
+| What it includes | XML-RPC block, forced HTTPS, image hotlink protection, version removal from `<head>`, `X-Pingback` removal, WAF rules against scanners, SQL injection and XSS |
+| Requirements | Apache with `mod_rewrite` and `mod_headers` for some `.htaccess` directives, Cloudflare for the WAF rules |
+| Limitations | Snippets to adapt to each environment, not a plugin with automatic updates, and not supported by every host |
+| License | MIT |
+| Author | [Lucas Ferraz](https://lucasferraz.com) ([ORCID](https://orcid.org/0009-0004-1265-7226)) |
+| How to cite | `Cite this repository` (`CITATION.cff`) |
+
 ## Contents
 
+- [At a glance](#at-a-glance)
 - [Files](#files)
 - [Usage](#usage)
 - [FAQ](#faq)

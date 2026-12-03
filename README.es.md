@@ -10,8 +10,23 @@ sitios detrás de Cloudflare. Todo es copiar y pegar, sin plugin.
 
 Creado y mantenido por [Lucas Ferraz](https://lucasferraz.com), especialista en SEO y Generative Engine Optimization en Brasil, bajo la licencia MIT. Para citarlo, usa **Cite this repository** en GitHub (`CITATION.cff`).
 
+## De un vistazo
+
+| | |
+|---|---|
+| Qué es | Fragmentos de código de seguridad para WordPress (`.htaccess`, `functions.php` y reglas de WAF de Cloudflare) |
+| Para quién es | Dueños de sitios WordPress y desarrolladores, también de sitios detrás de Cloudflare |
+| Problema que resuelve | Reducir la superficie de ataque de un sitio WordPress con código para copiar y pegar, sin plugin |
+| Qué incluye | Bloqueo de XML-RPC, HTTPS forzado, protección contra hotlinking de imágenes, eliminación de la versión del `<head>`, eliminación de `X-Pingback`, reglas de WAF contra escáneres, inyección SQL y XSS |
+| Requisitos | Apache con `mod_rewrite` y `mod_headers` para algunas directivas del `.htaccess`, Cloudflare para las reglas de WAF |
+| Limitaciones | Fragmentos para adaptar a cada entorno, no un plugin con actualizaciones automáticas, y sin soporte en todos los hostings |
+| Licencia | MIT |
+| Autor | [Lucas Ferraz](https://lucasferraz.com) ([ORCID](https://orcid.org/0009-0004-1265-7226)) |
+| Cómo citar | `Cite this repository` (`CITATION.cff`) |
+
 ## Contenido
 
+- [De un vistazo](#de-un-vistazo)
 - [Archivos](#archivos)
 - [Uso](#uso)
 - [Preguntas frecuentes](#preguntas-frecuentes)

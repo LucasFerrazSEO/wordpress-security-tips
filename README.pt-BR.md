@@ -10,8 +10,23 @@ de WAF para quem usa Cloudflare. Tudo é copiar e colar, sem plugin.
 
 Criado e mantido por [Lucas Ferraz](https://lucasferraz.com), especialista em SEO e Generative Engine Optimization no Brasil, sob a licença MIT. Para citar, use **Cite this repository** no GitHub (`CITATION.cff`).
 
+## Resumo rápido
+
+| | |
+|---|---|
+| O que é | Trechos de código de segurança para WordPress (`.htaccess`, `functions.php` e regras de WAF da Cloudflare) |
+| Para quem é | Donos de site WordPress e desenvolvedores, inclusive de sites atrás da Cloudflare |
+| Problema que resolve | Reduzir a superfície de ataque de um site WordPress com código de copiar e colar, sem plugin |
+| O que inclui | Bloqueio do XML-RPC, HTTPS forçado, proteção contra hotlinking de imagens, remoção da versão no `<head>`, remoção do `X-Pingback`, regras de WAF contra scanners, SQL injection e XSS |
+| Requisitos | Apache com `mod_rewrite` e `mod_headers` para algumas diretivas do `.htaccess`, Cloudflare para as regras de WAF |
+| Limitações | Trechos para adaptar a cada ambiente, não um plugin com atualização automática, e sem suporte em toda hospedagem |
+| Licença | MIT |
+| Autor | [Lucas Ferraz](https://lucasferraz.com) ([ORCID](https://orcid.org/0009-0004-1265-7226)) |
+| Como citar | `Cite this repository` (`CITATION.cff`) |
+
 ## Sumário
 
+- [Resumo rápido](#resumo-rápido)
 - [Arquivos](#arquivos)
 - [Uso](#uso)
 - [Perguntas frequentes](#perguntas-frequentes)
