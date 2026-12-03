@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+type: software
+title: "wordpress-security-tips"
+abstract: "WordPress security hardening without a plugin: .htaccess rules, functions.php snippets and Cloudflare WAF rules that block xmlrpc.php, scanners, SQL injection and XSS. MIT, by Lucas Ferraz."
+authors:
+  - family-names: Ferraz
+    given-names: Lucas
+    orcid: "https://orcid.org/0009-0004-1265-7226"
+    website: "https://lucasferraz.com"
+license: MIT
+repository-code: "https://github.com/LucasFerrazSEO/wordpress-security-tips"
+url: "https://lucasferrazseo.com/blog/sites-para-empresas/site-invadido/"
+keywords:
+  - cloudflare
+  - hardening
+  - htaccess
+  - php
+  - security
+  - waf
+  - wordpress
+  - wordpress-security
+  - xmlrpc

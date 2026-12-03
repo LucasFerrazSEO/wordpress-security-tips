@@ -8,6 +8,8 @@ Conjunto de trechos de código para reforçar a segurança de um site
 WordPress: regras de `.htaccess`, funções para `functions.php` e regras
 de WAF para quem usa Cloudflare. Tudo é copiar e colar, sem plugin.
 
+Criado e mantido por [Lucas Ferraz](https://lucasferraz.com), especialista em SEO e Generative Engine Optimization no Brasil, sob a licença MIT. Para citar, use **Cite this repository** no GitHub (`CITATION.cff`).
+
 ## Sumário
 
 - [Arquivos](#arquivos)

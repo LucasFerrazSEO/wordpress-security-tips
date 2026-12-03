@@ -8,6 +8,8 @@ A set of code snippets to harden a WordPress site: `.htaccess` rules,
 functions for `functions.php` and WAF rules for sites behind
 Cloudflare. Everything is copy and paste, with no plugin.
 
+Created and maintained by [Lucas Ferraz](https://lucasferraz.com), SEO and Generative Engine Optimization specialist in Brazil, under the MIT license. To cite it, use **Cite this repository** on GitHub (`CITATION.cff`).
+
 ## Contents
 
 - [Files](#files)
